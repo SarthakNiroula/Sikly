@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-       <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sikly- Digital plaform</title>
@@ -15,27 +15,91 @@
 
         <!-- Sidebar -->
         <div class="sidebar" id="sidebar">
-       <button id="close-btn">✕</button>
+            <button id="close-btn">✕</button>
 
-        <a href="#">Dashboard</a>
-        <a href="#">My Tasks</a>
-        <a href="#">My subjects</a>
-        <a href="#">My schedule</a>
-        <a href="#">My Progress</a>
+            <a href="#">Home</a>
+            <a href="#">Dashboard</a>
+            <a href="#">My Tasks</a>
+            <a href="#">My subjects</a>
+            <a href="#">My schedule</a>
+            <a href="#">My Progress</a>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-avatar" aria-hidden="true">👤</div>
+                <div class="sidebar-user-name">Hari Khadka</div>
+                <div class="sidebar-user-sub">Personal workspace</div>
+</div>
+
+
         </div>
     </div>
 
     <section class="welcome-section" aria-label="Welcome message">
-  <div class="welcome-card">
-    <h1>Good evening, Student! 👋</h1>
-    <p class="welcome-lead">Ready to make today count?</p>
-    <p class="welcome-copy">
-      Stay focused, keep learning, and take one step closer to your goals.
-      Your progress starts with what you do today.
-    </p>
-  </div>
+        <div class="welcome-card">
+            <div class="welcome-text">
+                <h1>Good evening, Student!</h1>
+                <p class="welcome-lead">Ready to make today count?</p>
+            </div>
+
+            <div class="photo-box" id="photo-box">
+                <img src="../img/student.jpg" alt="Student studying with a laptop">
+                
+            </div>
+        </div>
+    </section>
+
+    <section class="overview-section" aria-label="Task overview and today's tasks">
+    <div class="overview-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">12</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">05</span>
+                <span class="stat-label">Pending</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">07</span>
+                <span class="stat-label">Completed</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">58%</span>
+                <span class="stat-label">Progress</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 58%;"></div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="todays-tasks-card">
+            <div class="todays-tasks-header">
+                <h2>Today's Tasks</h2>
+                <span class="task-count">3 items</span>
+            </div>
+
+            <ul class="task-list" id="today-task-list">
+                <li class="task-item">
+                    <button type="button" class="task-check" aria-label="Mark Revise JavaScript complete">○</button>
+                    <span class="task-title">Revise JavaScript</span>
+                </li>
+                <li class="task-item">
+                    <button type="button" class="task-check" aria-label="Mark Complete DSA assignment complete">○</button>
+                    <span class="task-title">Complete DSA assignment</span>
+                </li>
+                <li class="task-item">
+                    <button type="button" class="task-check" aria-label="Mark Study Cryptography complete">○</button>
+                    <span class="task-title">Study Cryptography</span>
+                </li>
+            </ul>
+        </div>
+    </div>
 </section>
 
-      <script src="../js/app.js"></script>
+    <script src="../js/app.js"></script>
 </body>
 </html>
