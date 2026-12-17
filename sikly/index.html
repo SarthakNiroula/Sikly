@@ -79,25 +79,43 @@
         <div class="todays-tasks-card">
             <div class="todays-tasks-header">
                 <h2>Today's Tasks</h2>
-                <span class="task-count">3 items</span>
+                <span class="task-count">0 items</span>
             </div>
 
-            <ul class="task-list" id="today-task-list">
-                <li class="task-item">
-                    <button type="button" class="task-check" aria-label="Mark Revise JavaScript complete">○</button>
-                    <span class="task-title">Revise JavaScript</span>
-                </li>
-                <li class="task-item">
-                    <button type="button" class="task-check" aria-label="Mark Complete DSA assignment complete">○</button>
-                    <span class="task-title">Complete DSA assignment</span>
-                </li>
-                <li class="task-item">
-                    <button type="button" class="task-check" aria-label="Mark Study Cryptography complete">○</button>
-                    <span class="task-title">Study Cryptography</span>
-                </li>
-            </ul>
+            <ul class="task-list" id="today-task-list"></ul>
         </div>
     </div>
+</section>
+
+<!-- My Tasks Section -->
+<section class="my-tasks-card" id="myTasksSection">
+  <div class="my-tasks-header">
+    <h2>My Tasks</h2>
+    <div class="task-filters" id="taskFilters">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="in-progress">In Progress</button>
+      <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+  </div>
+
+  <!-- Add Task Form -->
+  <form class="add-task-form" id="myTaskForm">
+    <input 
+      type="text" 
+      id="myTaskInput" 
+      placeholder="Enter a new task..." 
+      required 
+    />
+    <input 
+      type="date" 
+      id="myTaskDate" 
+      required 
+    />
+    <button type="submit" class="add-task-btn">+ Add Task</button>
+  </form>
+
+  <!-- Task List Container -->
+  <ul class="my-task-list" id="myTaskList"></ul>
 </section>
 
     <script src="../js/app.js"></script>
