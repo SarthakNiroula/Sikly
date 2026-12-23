@@ -709,6 +709,110 @@ closeBtn.addEventListener("click", () => {
   });
 })();
 
+// // Ai Assistant
+// (() => {
+//   const CHAT_KEY = "sikly_ai_messages";
+//   const form = document.getElementById("aiForm");
+//   const input = document.getElementById("aiInput");
+//   const messagesEl = document.getElementById("aiMessages");
+//   const clearBtn = document.getElementById("aiClearBtn");
+//   const promptBtns = document.querySelectorAll(".ai-prompt-btn");
+
+//   if (!form || !input || !messagesEl) return;
+
+//   const loadHistory = () => {
+//     try {
+//       return JSON.parse(localStorage.getItem(CHAT_KEY)) || [];
+//     } catch {
+//       return [];
+//     }
+//   };
+
+//   const saveHistory = (history) => {
+//     localStorage.setItem(CHAT_KEY, JSON.stringify(history));
+//   };
+
+//   const renderHistory = (history) => {
+//     messagesEl.innerHTML = "";
+//     if (!history.length) {
+//       const welcome = document.createElement("div");
+//       welcome.className = "ai-msg assistant";
+//       welcome.textContent = "Hi! Ask about your tasks, circled calendar dates, or a quick study breakdown.";
+//       messagesEl.appendChild(welcome);
+//       return;
+//     }
+
+//     history.forEach((msg) => {
+//       const div = document.createElement("div");
+//       div.className = `ai-msg ${msg.role}`;
+//       div.textContent = msg.content;
+//       messagesEl.appendChild(div);
+//     });
+//     messagesEl.scrollTop = messagesEl.scrollHeight;
+//   };
+
+//   const buildLocalContextReply = (prompt) => {
+//     const tasks = JSON.parse(localStorage.getItem("sikly_my_tasks") || "[]");
+//     const notes = JSON.parse(localStorage.getItem("sikly_calendar_notes") || "{}");
+//     const lower = prompt.toLowerCase();
+
+//     if (lower.includes("task")) {
+//       const pending = tasks.filter((t) => !t.completed);
+//       return pending.length
+//         ? `You have ${pending.length} pending task(s): ${pending.map((t) => t.title).join(", ")}.`
+//         : "You don't have any pending tasks right now.";
+//     }
+
+//     if (lower.includes("calendar") || lower.includes("circled") || lower.includes("note")) {
+//       const entries = Object.entries(notes);
+//       return entries.length
+//         ? `Circled dates: ${entries.map(([d, n]) => `${d} (${n})`).join("; ")}.`
+//         : "No circled calendar notes saved yet.";
+//     }
+
+//     return "Try a 25-minute Focus block on your top pending task, then take a 5-minute break. Connect callAssistantAPI() to your backend for full LLM replies.";
+//   };
+
+//   // Replace this body with a fetch('/api/sikly-assistant', ...) call to your backend
+//   const callAssistantAPI = async (history) => {
+//     const lastUserMsg = [...history].reverse().find((m) => m.role === "user")?.content || "";
+//     return buildLocalContextReply(lastUserMsg);
+//   };
+
+//   const sendMessage = async (text) => {
+//     const clean = text.trim();
+//     if (!clean) return;
+
+//     const history = loadHistory();
+//     history.push({ role: "user", content: clean });
+//     saveHistory(history);
+//     renderHistory(history);
+//     input.value = "";
+
+//     const reply = await callAssistantAPI(history);
+//     history.push({ role: "assistant", content: reply });
+//     saveHistory(history);
+//     renderHistory(history);
+//   };
+
+//   form.addEventListener("submit", (e) => {
+//     e.preventDefault();
+//     sendMessage(input.value);
+//   });
+
+//   promptBtns.forEach((btn) => {
+//     btn.addEventListener("click", () => sendMessage(btn.dataset.prompt || ""));
+//   });
+
+//   clearBtn?.addEventListener("click", () => {
+//     localStorage.removeItem(CHAT_KEY);
+//     renderHistory([]);
+//   });
+
+//   renderHistory(loadHistory());
+// })();
+
+
 // Ai Assistant
 (() => {
   const CHAT_KEY = "sikly_ai_messages";
@@ -773,10 +877,37 @@ closeBtn.addEventListener("click", () => {
     return "Try a 25-minute Focus block on your top pending task, then take a 5-minute break. Connect callAssistantAPI() to your backend for full LLM replies.";
   };
 
-  // Replace this body with a fetch('/api/sikly-assistant', ...) call to your backend
   const callAssistantAPI = async (history) => {
     const lastUserMsg = [...history].reverse().find((m) => m.role === "user")?.content || "";
-    return buildLocalContextReply(lastUserMsg);
+    const tasks = JSON.parse(localStorage.getItem("sikly_my_tasks") || "[]");
+    const notes = JSON.parse(localStorage.getItem("sikly_calendar_notes") || "{}");
+    const focusTask = localStorage.getItem("sikly_focus_task") || "";
+    const focusTime = document.getElementById("focusTime")?.textContent || "25:00";
+
+    try {
+      const res = await fetch("http://localhost:3000/api/sikly-assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: lastUserMsg,
+          history,
+          context: {
+            tasks,
+            circledDates: notes,
+            focusStatus: `${focusTime}${focusTask ? ` — ${focusTask}` : ""}`,
+          },
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        return data.error || "Gemini request failed.";
+      }
+      return data.reply || buildLocalContextReply(lastUserMsg);
+    } catch (err) {
+      console.error("Assistant fetch error:", err);
+      return "Could not reach Sikly backend. Make sure `node server.js` is running on port 3000.";
+    }
   };
 
   const sendMessage = async (text) => {
