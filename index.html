@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="../css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sikly- Digital plaform</title>
+</head>
+<body>
+    <div class="logo-container">
+        <img src="../img/logo.png" alt="Logo" class="logo">
+
+        <!-- menu -->
+        <button id="menu-btn">☰</button>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <button id="close-btn">✕</button>
+
+            <a href="#">Home</a>
+            <a href="#">Dashboard</a>
+            <a href="#">My Tasks</a>
+             <a href="#">Planner</a>
+            <a href="#">Focus mode</a>
+            <a href="#">AI Assistant</a>
+            
+
+            <div class="sidebar-footer">
+                <div class="sidebar-avatar" aria-hidden="true">👤</div>
+                <div class="sidebar-user-name">Hari Khadka</div>
+                <div class="sidebar-user-sub">Personal workspace</div>
+</div>
+
+
+        </div>
+    </div>
+
+    <section class="welcome-section" aria-label="Welcome message">
+        <div class="welcome-card">
+            <div class="welcome-text">
+                <h1>Good evening, Student!</h1>
+                <p class="welcome-lead">Ready to make today count?</p>
+            </div>
+
+            <div class="photo-box" id="photo-box">
+                <img src="../img/student.jpg" alt="Student studying with a laptop">
+                
+            </div>
+        </div>
+    </section>
+
+    <section class="overview-section" aria-label="Task overview and today's tasks">
+    <div class="overview-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">12</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">05</span>
+                <span class="stat-label">Pending</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">07</span>
+                <span class="stat-label">Completed</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">58%</span>
+                <span class="stat-label">Progress</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 58%;"></div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="todays-tasks-card">
+            <div class="todays-tasks-header">
+                <h2>Today's Tasks</h2>
+                <span class="task-count">0 items</span>
+            </div>
+
+            <ul class="task-list" id="today-task-list"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- My Tasks Section -->
+<section class="my-tasks-card" id="myTasksSection">
+  <div class="my-tasks-header">
+    <h2>My Tasks</h2>
+    <div class="task-filters" id="taskFilters">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="in-progress">In Progress</button>
+      <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+  </div>
+
+  <!-- Add Task Form -->
+  <form class="add-task-form" id="myTaskForm">
+    <input 
+      type="text" 
+      id="myTaskInput" 
+      placeholder="Enter a new task..." 
+      required 
+    />
+    <input 
+      type="date" 
+      id="myTaskDate" 
+      required 
+    />
+    <button type="submit" class="add-task-btn">+ Add Task</button>
+  </form>
+
+  <!-- Task List Container -->
+  <ul class="my-task-list" id="myTaskList"></ul>
+</section>
+
+<!-- Calender integration -->
+ <section class="planner-section" id="planner">
+  <div class="planner-header">
+    <h2 class="planner-title">Planner</h2>
+  </div>
+
+  <div class="planner-layout">
+    <!-- Left Panel: Selected Date & Quick Note -->
+    <aside class="planner-side-card planner-left" aria-label="Selected date editor">
+      <div class="side-card-top">
+        <span class="side-kicker">Selected Date</span>
+        <h3 id="calSelectedTitle">December 18, 2026</h3>
+        <p id="calSelectedMeta" class="side-meta">Click any date to add or edit a note</p>
+      </div>
+
+      <div class="cal-quick-tags" id="calQuickTags">
+        <button type="button" class="cal-tag-btn" data-tag="Exam">Exam</button>
+        <button type="button" class="cal-tag-btn" data-tag="Assignment">Assignment</button>
+        <button type="button" class="cal-tag-btn" data-tag="Revision">Revision</button>
+      </div>
+
+      <label for="calNoteInput" class="sr-only">Important note</label>
+      <input
+        type="text"
+        id="calNoteInput"
+        placeholder="Write something important..."
+        maxlength="120"
+      />
+
+      <div class="cal-note-actions">
+        <button type="button" id="calSaveNote">Save &amp; Circle</button>
+        <button type="button" id="calDeleteNote" class="cal-btn-danger">Remove</button>
+      </div>
+    </aside>
+
+    <!-- Center: Your Styled Calendar -->
+    <div class="calendar-planner" id="calendarPlanner">
+      <div class="cal-header">
+        <button type="button" id="calPrev" aria-label="Previous month">&lt;</button>
+        <h3 id="calMonthYear">December 2026</h3>
+        <button type="button" id="calNext" aria-label="Next month">&gt;</button>
+      </div>
+
+      <div class="cal-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span>
+        <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <!-- Right Panel: Saved Notes, Legend & Summary -->
+    <aside class="planner-side-card planner-right" aria-label="Month notes and legend">
+      <div class="side-card-top">
+        <div class="side-row">
+          <span class="side-kicker">Saved Notes</span>
+          <span class="cal-month-badge" id="calMonthCount">0 circled</span>
+        </div>
+        <button type="button" id="calJumpToday" class="cal-today-btn">Jump to Today</button>
+      </div>
+
+      <ul class="cal-notes-list" id="calNotesList"></ul>
+
+      <div class="cal-legend">
+        <div class="legend-item">
+          <span class="legend-swatch today"></span>
+          <span>Today</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch circled"></span>
+          <span>Circled (hover to preview)</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="focus-section" id="focus-mode">
+  <div class="focus-header">
+    <h2 class="focus-title">Focus Mode</h2>
+  </div>
+
+  <div class="focus-card">
+    <div class="focus-modes" role="tablist" aria-label="Pomodoro modes">
+      <button type="button" class="focus-mode-btn active" data-minutes="25" data-label="Focus">Focus (25m)</button>
+      <button type="button" class="focus-mode-btn" data-minutes="5" data-label="Short Break">Short Break (5m)</button>
+      <button type="button" class="focus-mode-btn" data-minutes="15" data-label="Long Break">Long Break (15m)</button>
+    </div>
+
+    <div class="focus-ring-wrap">
+      <svg class="focus-ring" viewBox="0 0 220 220" aria-hidden="true">
+        <circle class="focus-ring-track" cx="110" cy="110" r="96"></circle>
+        <circle class="focus-ring-progress" id="focusRingProgress" cx="110" cy="110" r="96"></circle>
+      </svg>
+      <div class="focus-center">
+        <span class="focus-mode-label" id="focusModeLabel">Focus</span>
+        <div class="focus-time" id="focusTime">25:00</div>
+      </div>
+    </div>
+
+    <input
+      type="text"
+      id="focusTaskInput"
+      class="focus-task-input"
+      placeholder="What are you focusing on? (e.g., Linear Algebra)"
+      maxlength="80"
+    />
+
+    <div class="focus-controls">
+      <button type="button" id="focusStartBtn" class="focus-btn-primary">Start</button>
+      <button type="button" id="focusPauseBtn" class="focus-btn-secondary" disabled>Pause</button>
+      <button type="button" id="focusResetBtn" class="focus-btn-secondary">Reset</button>
+    </div>
+
+    <div class="focus-footer">
+      <span>Completed pomodoros today: <strong id="focusSessionsCount">0</strong></span>
+      <button type="button" id="focusSoundToggle" class="focus-link-btn">Chime: On</button>
+    </div>
+  </div>
+</section>
+
+<section class="ai-section" id="ai-assistant">
+  <div class="ai-header">
+    <h2 class="ai-title">AI Assistant</h2>
+  </div>
+
+  <div class="ai-card">
+    <div class="ai-top-bar">
+      <div>
+        <span class="ai-badge">Study Copilot</span>
+        <p class="ai-subtitle">Ask about tasks, circled dates, or study plans</p>
+      </div>
+      <button type="button" id="aiClearBtn" class="ai-clear-btn">Clear Chat</button>
+    </div>
+
+    <div class="ai-prompts" id="aiQuickPrompts">
+      <button type="button" class="ai-prompt-btn" data-prompt="Summarize my tasks due today">Today's tasks</button>
+      <button type="button" class="ai-prompt-btn" data-prompt="List my circled calendar notes">Circled dates</button>
+      <button type="button" class="ai-prompt-btn" data-prompt="Give me a 25-minute Pomodoro study plan">Focus plan</button>
+    </div>
+
+    <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+
+    <form class="ai-form" id="aiForm">
+      <input
+        type="text"
+        id="aiInput"
+        placeholder="Ask Sikly AI anything..."
+        autocomplete="off"
+        maxlength="400"
+        required
+      />
+      <button type="submit" class="ai-send-btn">Send</button>
+    </form>
+  </div>
+</section>
+
+<!-- footer -->
+
+<footer class="sikly-footer">
+  <p>© 2026 Sikly. Built for focused learning.</p>
+</footer>
+
+    <script src="../js/app.js"></script>
+</body>
+</html>
