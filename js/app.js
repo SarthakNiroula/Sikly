@@ -885,7 +885,7 @@ closeBtn.addEventListener("click", () => {
     const focusTime = document.getElementById("focusTime")?.textContent || "25:00";
 
     try {
-      const res = await fetch("http://localhost:3000/api/sikly-assistant", {
+      const res = await fetch("https://sikly-backend.onrender.com", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
