@@ -11,6 +11,8 @@ if (!OPENROUTER_API_KEY) {
   console.warn("Warning: OPENROUTER_API_KEY is missing in .env");
 }
 
+// api end point for Sikly AI assistant
+
 app.post("/api/sikly-assistant", async (req, res) => {
   try {
     const { message, context, history } = req.body || {};

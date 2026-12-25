@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scribble — Sikly Whiteboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8f7ff 0%, #eef2ff 100%);
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+        }
+
+        /* Sikly Upper Header (matches main site) */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            height: 68px;
+            padding: 0 18px;
+            background-color: #ececec;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #1e1b4b;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .logo {
+            height: 46px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-tag {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #4f46e5;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        #menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e1b4b;
+            font-size: 20px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #menu-btn.open {
+            display: none;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 210px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #1e1b4b;
+            gap: 10px;
+            padding: 16px;
+            box-shadow: -4px 0 18px rgba(0, 0, 0, 0.22);
+            z-index: 200;
+            transform: translateX(100%);
+            transition: transform 0.35s ease-in-out;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        #close-btn {
+            align-self: flex-end;
+            padding: 4px 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .sidebar a {
+            color: #cbd5e1;
+            font-family: "Century Gothic", sans-serif;
+            text-decoration: none;
+            font-size: 15px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.14);
+            color: #d9ff18;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+        }
+
+        .sidebar-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #e9d5ff;
+            color: #4c1d95;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-user-name {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .sidebar-user-sub {
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+
+        /* Workspace below header */
+        .scribble-workspace {
+            position: fixed;
+            top: 68px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 14px 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scribble-topbar {
+            align-self: center;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            row-gap: 6px;
+            gap: 8px;
+            padding: 7px 14px;
+            max-width: 100%;
+            background: #1e1b4b;
+            border: 2px solid #c7d2fe;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(30, 27, 75, 0.18);
+        }
+
+        .divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.22);
+            flex-shrink: 0;
+        }
+
+        .tool-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+        }
+
+        .tool-btn.active {
+            background: #d9ff18;
+            color: #1e1b4b;
+        }
+
+        .tool-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            display: block;
+        }
+
+        #penBtn .material-icons-round,
+        #eraserBtn svg {
+            color: #ffffff;
+        }
+
+        #penBtn.active .material-icons-round,
+        #eraserBtn.active svg {
+            color: #1e1b4b;
+        }
+
+        .color-swatches {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .swatch.active {
+            transform: scale(1.18);
+            border-color: #d9ff18;
+        }
+
+        .size-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #e2e8f0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .size-control input[type="range"] {
+            width: 72px;
+            accent-color: #d9ff18;
+            cursor: pointer;
+        }
+
+        /* Framed Whiteboard Border */
+        .board-frame {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            border-radius: 20px;
+            border: 4px solid #1e1b4b;
+            box-shadow:
+                0 0 0 4px rgba(199, 210, 254, 0.8),
+                0 18px 36px rgba(30, 27, 75, 0.14);
+            background: #ffffff;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #scribbleCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            background: #ffffff;
+        }
+
+        .scribble-status {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            z-index: 15;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(30, 27, 75, 0.88);
+            color: #e2e8f0;
+            font-size: 0.75rem;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            .brand-tag {
+                display: none;
+            }
+
+            .scribble-workspace {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .board-frame {
+                border-width: 3px;
+                border-radius: 16px;
+            }
+
+            .tool-btn {
+                width: 34px;
+                height: 34px;
+            }
+
+            .size-control input[type="range"] {
+                width: 52px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <a href="index.html" class="brand-link">
+            <img src="img/logo.png" alt="Sikly Logo" class="logo">
+            <span class="brand-tag">Scribble Board</span>
+        </a>
+
+        <button type="button" id="menu-btn" aria-label="Open menu">☰</button>
+
+        <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+            <button type="button" id="close-btn" aria-label="Close menu">✕</button>
+            <a href="index.html">Home</a>
+            <a href="index.html#dashboard">Dashboard</a>
+            <a href="index.html#myTasksSection">My Tasks</a>
+            <a href="index.html#planner">Planner</a>
+            <a href="index.html#focus-mode">Focus mode</a>
+            <a href="index.html#ai-assistant">AI Assistant</a>
+            <a href="scribble.html" class="active">Scribble</a>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-avatar" aria-hidden="true">👤</div>
+                <div class="sidebar-user-name">Hari Khadka</div>
+                <div class="sidebar-user-sub">Personal workspace</div>
+            </div>
+        </nav>
+    </div>
+
+    <main class="scribble-workspace">
+        <header class="scribble-topbar" role="toolbar" aria-label="Scribble whiteboard tools">
+            <button type="button" class="tool-btn active" id="penBtn" title="Pen" aria-label="Pen" aria-pressed="true">
+                <span class="material-icons-round">edit</span>
+            </button>
+            <button type="button" class="tool-btn" id="eraserBtn" title="Eraser" aria-label="Eraser" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16.24 3.56l4.95 4.94c.78.79.78 2.05 0 2.84L12 20.53a4 4 0 0 1-2.83 1.17H5.66a2 2 0 0 1-1.41-.59l-1.42-1.42a2 2 0 0 1 0-2.83l10.58-10.58a2 2 0 0 1 2.83-.72zm-1.41 2.83L6.1 15.12l3.53 3.53 1.35-1.35 7.38-7.38-3.53-3.53zM5.66 19.7h3.51l.48-.48-3.53-3.53-.46.46v3.55z"/>
+                </svg>
+            </button>
+
+            <div class="divider" aria-hidden="true"></div>
+
+            <div class="color-swatches" id="colorSwatches" aria-label="Brush colors">
+                <button type="button" class="swatch active" data-color="#1e1b4b" style="background:#1e1b4b;" aria-label="Indigo"></button>
+                <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444;" aria-label="Red"></button>
+                <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb;" aria-label="Blue"></button>
+                <button type="button" class="swatch" data-color="#16a34a" style="background:#16a34a;" aria-label="Green"></button>
+                <button type="button" class="swatch" data-color="#d97706" style="background:#d97706;" aria-label="Amber"></button>
+            </div>
+
+            <div class="divider" aria-hidden="true"></div>
+
+            <label class="size-control" title="Brush size">
+                <span>Size</span>
+                <input type="range" id="sizeRange" min="2" max="28" value="4">
+            </label>
+
+            <div class="divider" aria-hidden="true"></div>
+
+            <button type="button" class="tool-btn" id="undoBtn" title="Undo" aria-label="Undo">
+                <span class="material-icons-round">undo</span>
+            </button>
+            <button type="button" class="tool-btn" id="clearBtn" title="Clear board" aria-label="Clear board">
+                <span class="material-icons-round">delete_outline</span>
+            </button>
+            <button type="button" class="tool-btn" id="downloadBtn" title="Download PNG" aria-label="Download PNG">
+                <span class="material-icons-round">download</span>
+            </button>
+        </header>
+
+        <div class="board-frame">
+            <canvas id="scribbleCanvas" aria-label="Full-page Scribble whiteboard"></canvas>
+            <div class="scribble-status" id="saveStatus">Saved locally</div>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            // Sidebar toggle
+            const menuBtn = document.getElementById("menu-btn");
+            const closeBtn = document.getElementById("close-btn");
+            const sidebar = document.getElementById("sidebar");
+
+            menuBtn.addEventListener("click", () => {
+                sidebar.classList.add("open");
+                menuBtn.classList.add("open");
+            });
+
+            closeBtn.addEventListener("click", () => {
+                sidebar.classList.remove("open");
+                menuBtn.classList.remove("open");
+            });
+
+            // Whiteboard logic
+            const STORAGE_KEY = "sikly_scribble_board_v1";
+            const boardFrame = document.querySelector(".board-frame");
+            const canvas = document.getElementById("scribbleCanvas");
+            const ctx = canvas.getContext("2d");
+
+            const penBtn = document.getElementById("penBtn");
+            const eraserBtn = document.getElementById("eraserBtn");
+            const swatches = document.querySelectorAll(".swatch");
+            const sizeRange = document.getElementById("sizeRange");
+            const undoBtn = document.getElementById("undoBtn");
+            const clearBtn = document.getElementById("clearBtn");
+            const downloadBtn = document.getElementById("downloadBtn");
+            const saveStatus = document.getElementById("saveStatus");
+
+            let tool = "pen";
+            let color = "#1e1b4b";
+            let size = Number(sizeRange.value) || 4;
+            let drawing = false;
+            let lastPt = null;
+            const history = [];
+            const MAX_HISTORY = 25;
+
+            function setTool(nextTool) {
+                tool = nextTool === "eraser" ? "eraser" : "pen";
+                const isPen = tool === "pen";
+                penBtn.classList.toggle("active", isPen);
+                eraserBtn.classList.toggle("active", !isPen);
+                penBtn.setAttribute("aria-pressed", String(isPen));
+                eraserBtn.setAttribute("aria-pressed", String(!isPen));
+                canvas.style.cursor = isPen ? "crosshair" : "cell";
+            }
+
+            penBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                setTool("pen");
+            });
+
+            eraserBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                setTool("eraser");
+            });
+
+            swatches.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    color = btn.dataset.color;
+                    setTool("pen");
+                    swatches.forEach((s) => s.classList.toggle("active", s === btn));
+                });
+            });
+
+            sizeRange.addEventListener("input", () => {
+                size = Number(sizeRange.value) || 4;
+            });
+
+            function fillWhiteBackground() {
+                ctx.save();
+                ctx.globalCompositeOperation = "source-over";
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.restore();
+            }
+
+            function saveHistorySnapshot() {
+                if (history.length >= MAX_HISTORY) history.shift();
+                history.push(canvas.toDataURL("image/png"));
+            }
+
+            function persistBoard() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, canvas.toDataURL("image/png"));
+                    saveStatus.textContent = "Saved locally";
+                } catch (_) {
+                    saveStatus.textContent = "Board too large for storage";
+                }
+            }
+
+            function resizeCanvas(preserveContent = true) {
+                const rect = boardFrame.getBoundingClientRect();
+                const w = Math.max(1, Math.floor(rect.width));
+                const h = Math.max(1, Math.floor(rect.height));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                const snapshot = preserveContent && canvas.width && canvas.height
+                    ? canvas.toDataURL("image/png")
+                    : null;
+
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                fillWhiteBackground();
+
+                if (snapshot) {
+                    const img = new Image();
+                    img.onload = () => ctx.drawImage(img, 0, 0, w, h);
+                    img.src = snapshot;
+                }
+            }
+
+            function getPoint(e) {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+            }
+
+            canvas.addEventListener("pointerdown", (e) => {
+                if (e.button !== 0 && e.pointerType === "mouse") return;
+                saveHistorySnapshot();
+                drawing = true;
+                canvas.setPointerCapture(e.pointerId);
+                lastPt = getPoint(e);
+
+                const radius = (tool === "eraser" ? size * 2.4 : size) / 2;
+                ctx.beginPath();
+                ctx.arc(lastPt.x, lastPt.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = tool === "eraser" ? "#ffffff" : color;
+                ctx.fill();
+            });
+
+            canvas.addEventListener("pointermove", (e) => {
+                if (!drawing || !lastPt) return;
+                const pt = getPoint(e);
+
+                ctx.beginPath();
+                ctx.moveTo(lastPt.x, lastPt.y);
+                ctx.lineTo(pt.x, pt.y);
+                ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
+                ctx.lineWidth = tool === "eraser" ? size * 2.4 : size;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.stroke();
+
+                lastPt = pt;
+            });
+
+            function endStroke(e) {
+                if (!drawing) return;
+                drawing = false;
+                lastPt = null;
+                if (e && canvas.hasPointerCapture(e.pointerId)) {
+                    canvas.releasePointerCapture(e.pointerId);
+                }
+                persistBoard();
+            }
+
+            canvas.addEventListener("pointerup", endStroke);
+            canvas.addEventListener("pointercancel", endStroke);
+
+            undoBtn.addEventListener("click", () => {
+                const prev = history.pop();
+                if (!prev) return;
+                const rect = boardFrame.getBoundingClientRect();
+                const img = new Image();
+                img.onload = () => {
+                    fillWhiteBackground();
+                    ctx.drawImage(img, 0, 0, rect.width, rect.height);
+                    persistBoard();
+                };
+                img.src = prev;
+            });
+
+            clearBtn.addEventListener("click", () => {
+                saveHistorySnapshot();
+                fillWhiteBackground();
+                persistBoard();
+            });
+
+            downloadBtn.addEventListener("click", () => {
+                const link = document.createElement("a");
+                link.download = `sikly-scribble-${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+
+            window.addEventListener("resize", () => resizeCanvas(true));
+
+            resizeCanvas(false);
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const rect = boardFrame.getBoundingClientRect();
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+                img.src = saved;
+            }
+        })();
+    </script>
+</body>
+</html>
